@@ -1,0 +1,88 @@
+
+/*
+==================================================
+                CONFIGURACIÓN GENERAL
+==================================================
+*/
+
+/* Eliminamos los márgenes predeterminados */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* Configuración del cuerpo de la página */
+body {
+
+    background-color: white;
+
+    font-family: Arial, sans-serif;
+
+    /* Centramos el contenido */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+
+}
+
+
+/*
+==================================================
+                CONTENEDOR PRINCIPAL
+==================================================
+*/
+
+main {
+
+    text-align: center;
+
+}
+
+
+/* Título */
+h1 {
+
+    margin-bottom: 10px;
+
+    color: black;
+
+}
+
+
+/* Instrucciones */
+p {
+
+    margin-bottom: 20px;
+
+    color: #555;
+
+}
+
+
+/*
+==================================================
+                ÁREA DEL VIDEOJUEGO
+==================================================
+*/
+
+#game {
+
+    display: flex;
+
+    justify-content: center;
+
+}
+
+
+/* Lienzo generado por Phaser */
+canvas {
+
+    display: block;
+
+    border: 2px solid black;
+
+}
