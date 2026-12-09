@@ -5,30 +5,36 @@
 ==================================================
 */
 
-/* Eliminamos los márgenes predeterminados */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+html {
+    width: 100%;
+    min-height: 100%;
+}
 
-/* Configuración del cuerpo de la página */
 body {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
 
-    background-color: white;
+    background: #f3f5f8;
 
     font-family: Arial, sans-serif;
 
-    /* Centramos el contenido */
     display: flex;
     justify-content: center;
     align-items: center;
 
-    min-height: 100vh;
+    overflow-x: hidden;
 
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
-
 
 /*
 ==================================================
@@ -37,52 +43,307 @@ body {
 */
 
 main {
+    width: 100%;
+    max-width: 900px;
 
-    text-align: center;
+    padding: 20px 12px 24px;
 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
-
-
-/* Título */
-h1 {
-
-    margin-bottom: 10px;
-
-    color: black;
-
-}
-
-
-/* Instrucciones */
-p {
-
-    margin-bottom: 20px;
-
-    color: #555;
-
-}
-
 
 /*
 ==================================================
-                ÁREA DEL VIDEOJUEGO
+                    ENCABEZADO
 ==================================================
 */
 
-#game {
+.game-header {
+    width: 100%;
+    text-align: center;
+
+    margin-bottom: 18px;
+}
+
+h1 {
+    color: #263449;
+    font-size: 30px;
+
+    margin-bottom: 8px;
+}
+
+.game-header p {
+    color: #687386;
+    font-size: 15px;
+}
+
+/*
+==================================================
+                  ÁREA DEL JUEGO
+==================================================
+*/
+
+#game-container {
+    width: 100%;
 
     display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game {
+    width: 100%;
+    max-width: 800px;
+
+    display: flex;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border: 3px solid #263449;
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    box-shadow: 0 5px 18px rgba(25, 40, 60, 0.12);
+
+    touch-action: none;
+}
+
+#game canvas {
+    display: block;
+
+    width: 100% !important;
+    height: auto !important;
+
+    touch-action: none;
+}
+
+/*
+==================================================
+                CONTROLES TÁCTILES
+==================================================
+*/
+
+.mobile-controls {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin-top: 22px;
+}
+
+.mobile-controls h2 {
+    color: #263449;
+    font-size: 16px;
+
+    margin-bottom: 12px;
+}
+
+/*
+==================================================
+                    CRUCETA
+==================================================
+*/
+
+#dpad {
+    display: grid;
+
+    grid-template-columns: repeat(3, 58px);
+    grid-template-rows: repeat(3, 58px);
+
+    gap: 7px;
 
     justify-content: center;
+    align-items: center;
+
+    touch-action: none;
+}
+
+/*
+==================================================
+                BOTONES DIRECCIONALES
+==================================================
+*/
+
+.direction-button {
+    width: 58px;
+    height: 58px;
+
+    border: 2px solid #657993;
+    border-radius: 13px;
+
+    background: linear-gradient(
+        145deg,
+        #34465f,
+        #202d41
+    );
+
+    color: #ffffff;
+
+    font-size: 27px;
+    font-weight: bold;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 0 #142031;
+
+    transition:
+        background 0.08s,
+        transform 0.08s,
+        box-shadow 0.08s;
+
+    touch-action: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/*
+==================================================
+                EFECTO AL PRESIONAR
+==================================================
+*/
+
+.direction-button:active,
+.direction-button.pressed {
+
+    background: #7088a8;
+
+    transform: translateY(3px);
+
+    box-shadow: 0 1px 0 #142031;
+
+    border-color: #ffffff;
 
 }
 
+/*
+==================================================
+                CENTRO DE LA CRUCETA
+==================================================
+*/
 
-/* Lienzo generado por Phaser */
-canvas {
+.dpad-center {
+    width: 58px;
+    height: 58px;
 
-    display: block;
+    border-radius: 13px;
 
-    border: 2px solid black;
+    background: #dce3ec;
+
+    color: #52647d;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 24px;
+}
+
+/*
+==================================================
+                    INDICACIONES
+==================================================
+*/
+
+.control-hint {
+    margin-top: 15px;
+
+    color: #7b8798;
+
+    font-size: 12px;
+
+    text-align: center;
+}
+
+/*
+==================================================
+                AJUSTES PARA MÓVILES
+==================================================
+*/
+
+@media (max-width: 600px) {
+
+    body {
+        align-items: flex-start;
+    }
+
+    main {
+        padding: 15px 10px 20px;
+    }
+
+    .game-header {
+        margin-bottom: 13px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .game-header p {
+        font-size: 13px;
+    }
+
+    .mobile-controls {
+        margin-top: 18px;
+    }
+
+    #dpad {
+        grid-template-columns: repeat(3, 54px);
+        grid-template-rows: repeat(3, 54px);
+
+        gap: 6px;
+    }
+
+    .direction-button,
+    .dpad-center {
+        width: 54px;
+        height: 54px;
+
+        border-radius: 12px;
+    }
+
+    .direction-button {
+        font-size: 25px;
+    }
+
+}
+
+/*
+==================================================
+                TELÉFONOS PEQUEÑOS
+==================================================
+*/
+
+@media (max-width: 360px) {
+
+    main {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    #dpad {
+        grid-template-columns: repeat(3, 49px);
+        grid-template-rows: repeat(3, 49px);
+
+        gap: 5px;
+    }
+
+    .direction-button,
+    .dpad-center {
+        width: 49px;
+        height: 49px;
+    }
+
+    .direction-button {
+        font-size: 23px;
+    }
 
 }

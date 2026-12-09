@@ -1,60 +1,50 @@
 
 /*
 ==================================================
-                ESCENA PRINCIPAL
+                  ESCENA PRINCIPAL
 ==================================================
 */
 
 class GameScene extends Phaser.Scene {
 
     constructor() {
-
         super("GameScene");
-
     }
-
 
     /*
     ==============================================
                     PRELOAD
     ==============================================
-
-    Cargamos las seis imágenes del personaje.
+    Cargamos las imágenes del personaje.
     */
 
     preload() {
 
-        // ARRIBA IZQUIERDA
         this.load.image(
             "arriba-izquierda",
             "assets/poyuelo-arriba-izquierda.png"
         );
 
-        // IZQUIERDA
         this.load.image(
             "izquierda",
             "assets/poyuelo-izquierda.png"
         );
 
-        // ABAJO IZQUIERDA
         this.load.image(
             "abajo-izquierda",
             "assets/poyuelo-abajo-izquierda.png"
         );
 
-        // ARRIBA DERECHA
         this.load.image(
             "arriba-derecha",
             "assets/poyuelo-arriba-derecha.png"
         );
 
-        // DERECHA
         this.load.image(
             "derecha",
             "assets/poyuelo-derecha.png"
         );
 
-        // ABAJO DERECHA
         this.load.image(
             "abajo-derecha",
             "assets/poyuelo-abajo-derecha.png"
@@ -62,107 +52,95 @@ class GameScene extends Phaser.Scene {
 
     }
 
-
     /*
     ==============================================
                     CREATE
     ==============================================
-
     Creamos al poyuelo, controles, objetos
     y contador.
     */
 
     create() {
 
+        // POSICIÓN INICIAL DEL poyuelo
 
-        // ----------------------------------------
-        // CONFIGURACIÓN DEL poyuelo
-        // ----------------------------------------
-
-        // Posición inicial del personaje.
         const posicionX = 400;
         const posicionY = 300;
 
-        // Orientación inicial: izquierda.
         this.player = this.physics.add.image(
             posicionX,
             posicionY,
             "izquierda"
         );
 
-        // Tamaño del personaje.
         this.player.setDisplaySize(48, 48);
 
-        // Impedimos salir del escenario.
         this.player.setCollideWorldBounds(true);
 
-        // Desactivamos la gravedad.
         this.player.body.setAllowGravity(false);
 
+        // VELOCIDAD DEL PERSONAJE
 
-        // ----------------------------------------
-        // CONFIGURACIÓN DEL TECLADO
-        // ----------------------------------------
+        this.speed = 200;
+
+        // =========================================
+        // CONTROLES DE TECLADO
+        // =========================================
 
         this.keys = this.input.keyboard.addKeys({
 
             up: Phaser.Input.Keyboard.KeyCodes.W,
-
             down: Phaser.Input.Keyboard.KeyCodes.S,
-
             left: Phaser.Input.Keyboard.KeyCodes.A,
-
             right: Phaser.Input.Keyboard.KeyCodes.D
 
         });
 
+        // =========================================
+        // CONTROLES TÁCTILES
+        // =========================================
 
-        // Velocidad del poyuelo.
-        this.speed = 200;
+        /*
+        Guardamos los dedos que están presionando
+        botones de la cruceta.
 
+        Esto permite utilizar dos direcciones
+        simultáneamente.
+        */
 
-        // ----------------------------------------
-        // CONTADOR DE OBJETOS
-        // ----------------------------------------
+        this.activeTouchPointers = new Map();
 
-        // Inicializamos el contador.
+        this.createTouchControls();
+
+        // =========================================
+        // CONTADOR
+        // =========================================
+
         this.score = 0;
 
-        // Creamos el texto del contador.
         this.counterText = this.add.text(
-
             20,
             20,
-
-            "Naranjas mmm: 0 / 5",
-
+            "naranjas mmm: 0 / 5",
             {
-
                 fontSize: "24px",
-
                 color: "#000000",
-
                 fontFamily: "Arial"
-
             }
-
         );
 
-        // Mantenemos el contador fijo en pantalla.
         this.counterText.setScrollFactor(0);
 
+        this.counterText.setDepth(1000);
 
-        // ----------------------------------------
-        // CREACIÓN DE OBJETOS RECOLECTABLES
-        // ----------------------------------------
+        // =========================================
+        // OBJETOS RECOLECTABLES
+        // =========================================
 
-        // Grupo que almacenará los cinco objetos.
         this.collectibles = this.physics.add.group();
 
-        // Almacenamos las posiciones utilizadas.
         const positions = [];
 
-        // Creamos cinco objetos.
         for (let i = 0; i < 5; i++) {
 
             let x;
@@ -170,18 +148,18 @@ class GameScene extends Phaser.Scene {
 
             let validPosition = false;
 
+            let attempts = 0;
 
-            // Buscamos una posición disponible.
-            while (!validPosition) {
+            while (!validPosition && attempts < 500) {
 
-                // Generamos coordenadas aleatorias.
+                attempts++;
+
                 x = Phaser.Math.Between(40, 760);
 
                 y = Phaser.Math.Between(40, 560);
 
+                // EVITAR APARICIÓN CERCA DEL poyuelo
 
-                // Comprobamos la distancia respecto
-                // al punto inicial del poyuelo.
                 const distanceFromPlayer =
                     Phaser.Math.Distance.Between(
                         x,
@@ -190,12 +168,10 @@ class GameScene extends Phaser.Scene {
                         posicionY
                     );
 
-
                 validPosition = distanceFromPlayer > 80;
 
+                // EVITAR OBJETOS DEMASIADO JUNTOS
 
-                // Evitamos que los objetos aparezcan
-                // demasiado cerca unos de otros.
                 for (const position of positions) {
 
                     const distance =
@@ -218,265 +194,448 @@ class GameScene extends Phaser.Scene {
 
             }
 
+            if (!validPosition) {
+                continue;
+            }
 
-            // Guardamos las coordenadas.
             positions.push({ x, y });
 
-
-            // Creamos un círculo amarillo.
             const object = this.add.circle(
-
                 x,
                 y,
-
                 12,
-
                 0xffcc00
-
             );
 
-
-            // Agregamos física al objeto.
             this.physics.add.existing(object);
 
-            // Evitamos que la gravedad lo afecte.
             object.body.setAllowGravity(false);
 
-            // Evitamos que el objeto se mueva.
             object.body.setImmovable(true);
 
-            // Lo incorporamos al grupo.
             this.collectibles.add(object);
 
         }
 
+        // =========================================
+        // COLISIONES
+        // =========================================
 
-        // ----------------------------------------
-        // DETECCIÓN DE COLISIONES
-        // ----------------------------------------
-
-        // Cuando el poyuelo toca un objeto,
-        // ejecutamos collectObject().
         this.physics.add.overlap(
-
             this.player,
-
             this.collectibles,
-
             this.collectObject,
-
             null,
-
             this
-
         );
 
     }
 
+    /*
+    ==============================================
+              CREAR CONTROLES TÁCTILES
+    ==============================================
+    Conectamos los botones HTML con el poyuelo.
+    */
+
+    createTouchControls() {
+
+        // BUSCAR LA CRUCETA EN EL HTML
+
+        this.dpad = document.getElementById("dpad");
+
+        if (!this.dpad) {
+
+            console.warn(
+                "No se encontró el contenedor de controles táctiles."
+            );
+
+            return;
+
+        }
+
+        // OBTENER TODOS LOS BOTONES DIRECCIONALES
+
+        this.directionButtons =
+            this.dpad.querySelectorAll(".direction-button");
+
+        // FUNCIÓN PARA PRESIONAR UN BOTÓN
+
+        this.onTouchStart = (event) => {
+
+            const button = event.target.closest(
+                ".direction-button"
+            );
+
+            if (!button || !this.dpad.contains(button)) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const pointerId = event.pointerId;
+
+            // OBTENER DIRECCIÓN DEL BOTÓN
+
+            const x = Number(button.dataset.x);
+
+            const y = Number(button.dataset.y);
+
+            // GUARDAR EL DEDO Y SU DIRECCIÓN
+
+            this.activeTouchPointers.set(
+                pointerId,
+                { x, y, button }
+            );
+
+            // EFECTO VISUAL
+
+            button.classList.add("pressed");
+
+            // CAPTURAR EL DEDO PARA RECIBIR
+            // EL EVENTO DE LIBERACIÓN.
+
+            if (button.setPointerCapture) {
+
+                try {
+
+                    button.setPointerCapture(pointerId);
+
+                } catch (error) {
+
+                    // Si no se puede capturar,
+                    // los eventos globales siguen activos.
+
+                }
+
+            }
+
+        };
+
+        // FUNCIÓN PARA SOLTAR UN BOTÓN
+
+        this.onTouchEnd = (event) => {
+
+            this.releaseTouchPointer(event.pointerId);
+
+        };
+
+        // REGISTRAR EVENTOS
+
+        this.dpad.addEventListener(
+            "pointerdown",
+            this.onTouchStart
+        );
+
+        this.dpad.addEventListener(
+            "pointerup",
+            this.onTouchEnd
+        );
+
+        this.dpad.addEventListener(
+            "pointercancel",
+            this.onTouchEnd
+        );
+
+        this.dpad.addEventListener(
+            "lostpointercapture",
+            this.onTouchEnd
+        );
+
+        // LIBERAR CONTROLES SI SE CAMBIA DE VENTANA
+
+        this.onWindowBlur = () => {
+
+            this.releaseAllTouchPointers();
+
+        };
+
+        window.addEventListener(
+            "blur",
+            this.onWindowBlur
+        );
+
+        // LIMPIAR EVENTOS CUANDO LA ESCENA TERMINE
+
+        this.events.once("shutdown", () => {
+
+            this.releaseAllTouchPointers();
+
+            this.dpad.removeEventListener(
+                "pointerdown",
+                this.onTouchStart
+            );
+
+            this.dpad.removeEventListener(
+                "pointerup",
+                this.onTouchEnd
+            );
+
+            this.dpad.removeEventListener(
+                "pointercancel",
+                this.onTouchEnd
+            );
+
+            this.dpad.removeEventListener(
+                "lostpointercapture",
+                this.onTouchEnd
+            );
+
+            window.removeEventListener(
+                "blur",
+                this.onWindowBlur
+            );
+
+        });
+
+    }
+
+    /*
+    ==============================================
+                LIBERAR UN CONTROL
+    ==============================================
+    */
+
+    releaseTouchPointer(pointerId) {
+
+        const touch = this.activeTouchPointers.get(pointerId);
+
+        if (!touch) {
+            return;
+        }
+
+        // QUITAR EFECTO VISUAL
+
+        touch.button.classList.remove("pressed");
+
+        // ELIMINAR EL DEDO REGISTRADO
+
+        this.activeTouchPointers.delete(pointerId);
+
+    }
+
+    /*
+    ==============================================
+              LIBERAR TODOS LOS CONTROLES
+    ==============================================
+    */
+
+    releaseAllTouchPointers() {
+
+        for (const touch of this.activeTouchPointers.values()) {
+
+            touch.button.classList.remove("pressed");
+
+        }
+
+        this.activeTouchPointers.clear();
+
+    }
+
+    /*
+    ==============================================
+              OBTENER DIRECCIÓN TÁCTIL
+    ==============================================
+    Combinamos todas las direcciones presionadas.
+    */
+
+    getTouchDirection() {
+
+        let x = 0;
+
+        let y = 0;
+
+        for (const touch of this.activeTouchPointers.values()) {
+
+            x += touch.x;
+
+            y += touch.y;
+
+        }
+
+        // LIMITAR LOS VALORES A -1, 0 O 1
+
+        x = Math.sign(x);
+
+        y = Math.sign(y);
+
+        return { x, y };
+
+    }
 
     /*
     ==============================================
                     UPDATE
     ==============================================
-
-    Detectamos las teclas presionadas y
-    aplicamos el movimiento del poyuelo.
+    Calculamos el movimiento del personaje.
     */
 
     update() {
 
+        // =========================================
+        // DIRECCIÓN DEL TECLADO
+        // =========================================
 
-        // ----------------------------------------
-        // VARIABLES DE MOVIMIENTO
-        // ----------------------------------------
+        let keyboardX = 0;
 
-        let velocityX = 0;
-
-        let velocityY = 0;
-
-
-        // ----------------------------------------
-        // DETECCIÓN HORIZONTAL
-        // ----------------------------------------
+        let keyboardY = 0;
 
         if (this.keys.left.isDown) {
-
-            velocityX = -1;
-
+            keyboardX--;
         }
 
-        else if (this.keys.right.isDown) {
-
-            velocityX = 1;
-
+        if (this.keys.right.isDown) {
+            keyboardX++;
         }
-
-
-        // ----------------------------------------
-        // DETECCIÓN VERTICAL
-        // ----------------------------------------
 
         if (this.keys.up.isDown) {
-
-            velocityY = -1;
-
+            keyboardY--;
         }
 
-        else if (this.keys.down.isDown) {
-
-            velocityY = 1;
-
+        if (this.keys.down.isDown) {
+            keyboardY++;
         }
 
+        // =========================================
+        // DIRECCIÓN TÁCTIL
+        // =========================================
 
-        // ----------------------------------------
+        const touch = this.getTouchDirection();
+
+        // =========================================
+        // COMBINAR AMBOS CONTROLES
+        // =========================================
+
+        let velocityX = Math.max(
+            -1,
+            Math.min(1, keyboardX + touch.x)
+        );
+
+        let velocityY = Math.max(
+            -1,
+            Math.min(1, keyboardY + touch.y)
+        );
+
+        // =========================================
         // ORIENTACIÓN DEL PERSONAJE
-        // ----------------------------------------
-
-        // Solamente cambiamos la imagen cuando
-        // existe movimiento.
+        // =========================================
 
         if (velocityX !== 0 || velocityY !== 0) {
 
+            // DIAGONAL ARRIBA IZQUIERDA
 
-            // ARRIBA IZQUIERDA
-            if (
-                velocityX === -1 &&
-                velocityY === -1
-            ) {
+            if (velocityX === -1 && velocityY === -1) {
 
                 this.player.setTexture("arriba-izquierda");
 
             }
 
+            // DIAGONAL ARRIBA DERECHA
 
-            // ARRIBA DERECHA
-            else if (
-                velocityX === 1 &&
-                velocityY === -1
-            ) {
+            else if (velocityX === 1 && velocityY === -1) {
 
                 this.player.setTexture("arriba-derecha");
 
             }
 
+            // DIAGONAL ABAJO IZQUIERDA
 
-            // ABAJO IZQUIERDA
-            else if (
-                velocityX === -1 &&
-                velocityY === 1
-            ) {
+            else if (velocityX === -1 && velocityY === 1) {
 
                 this.player.setTexture("abajo-izquierda");
 
             }
 
+            // DIAGONAL ABAJO DERECHA
 
-            // ABAJO DERECHA
-            else if (
-                velocityX === 1 &&
-                velocityY === 1
-            ) {
+            else if (velocityX === 1 && velocityY === 1) {
 
                 this.player.setTexture("abajo-derecha");
 
             }
 
-
             // IZQUIERDA
+
             else if (velocityX === -1) {
 
                 this.player.setTexture("izquierda");
 
             }
 
-
             // DERECHA
+
             else if (velocityX === 1) {
 
                 this.player.setTexture("derecha");
 
             }
 
+            /*
+            IMPORTANTE:
+
+            Para arriba y abajo conservamos la
+            última textura porque todavía no
+            tenemos imágenes rectas de esas vistas.
+            */
+
         }
 
+        // =========================================
+        // NORMALIZAR MOVIMIENTO
+        // =========================================
 
-        // ----------------------------------------
-        // NORMALIZACIÓN DEL MOVIMIENTO
-        // ----------------------------------------
-
-        // Creamos un vector con la dirección.
         const direction = new Phaser.Math.Vector2(
-
             velocityX,
-
             velocityY
-
         );
 
-
-        // Evitamos que el movimiento diagonal
-        // sea más rápido que el movimiento recto.
         if (direction.length() > 0) {
 
             direction.normalize();
 
         }
 
-
-        // ----------------------------------------
+        // =========================================
         // APLICAR VELOCIDAD
-        // ----------------------------------------
+        // =========================================
 
         this.player.body.setVelocity(
-
             direction.x * this.speed,
-
             direction.y * this.speed
-
         );
 
     }
-
 
     /*
     ==============================================
                 RECOLECCIÓN DE OBJETOS
     ==============================================
-
-    Se ejecuta cuando el poyuelo toca
-    uno de los objetos amarillos.
     */
 
     collectObject(player, object) {
 
+        // DESACTIVAR COLISIÓN
 
-        // Desactivamos el cuerpo físico.
         object.body.enable = false;
 
-        // Ocultamos el objeto.
+        // OCULTAR OBJETO
+
         object.setVisible(false);
 
+        // AUMENTAR CONTADOR
 
-        // Aumentamos el contador.
         this.score++;
 
-
-        // Actualizamos el texto.
         this.counterText.setText(
-
-            "naranjas amamam: " + this.score + " / 5"
-
+            "naranjas mmm: " + this.score + " / 5"
         );
 
-
-        // ----------------------------------------
-        // COMPROBAR CONDICIÓN DE VICTORIA
-        // ----------------------------------------
+        // COMPROBAR VICTORIA
 
         if (this.score >= 5) {
 
-            // Cambiamos a la pantalla de éxito.
+            this.releaseAllTouchPointers();
+
             this.scene.start("SuccessScene");
 
         }
@@ -484,7 +643,6 @@ class GameScene extends Phaser.Scene {
     }
 
 }
-
 
 /*
 ==================================================
@@ -494,44 +652,33 @@ class GameScene extends Phaser.Scene {
 
 const config = {
 
-    // Selección automática del renderizador.
     type: Phaser.AUTO,
 
-    // Dimensiones del escenario.
     width: 800,
 
     height: 600,
 
-    // Fondo blanco.
     backgroundColor: "#ffffff",
 
-    // Configuración de físicas.
     physics: {
 
         default: "arcade",
 
         arcade: {
-
             debug: false
-
         }
 
     },
 
-    // Escenas disponibles.
     scene: [
-
         GameScene,
-
         SuccessScene
-
     ],
 
-    // Contenedor del videojuego.
     parent: "game"
 
 };
 
+// INICIAR VIDEOJUEGO
 
-// Iniciamos Phaser.
 const game = new Phaser.Game(config);

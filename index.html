@@ -4,15 +4,15 @@
 
 <head>
 
-    <!-- Configuración del documento -->
     <meta charset="UTF-8">
 
-    <!-- Adaptación a diferentes pantallas -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    >
 
-    <title>Mi primer videojuego 2D</title>
+    <title>Mi videojuego 2D</title>
 
-    <!-- Hoja de estilos -->
     <link rel="stylesheet" href="css/style.css">
 
 </head>
@@ -21,25 +21,124 @@
 
     <main>
 
-        <!-- Título del videojuego -->
-        <h1>Hola Mariana jejje</h1>
+        <header class="game-header">
 
-        <!-- Instrucciones -->
-        <p>Utiliza las teclas WASD para moverte.</p>
+            <h1>Hola Mariana jejje</h1>
 
-        <!-- Contenedor del videojuego -->
-        <div id="game"></div>
+            <p>
+                Recolecta las cinco naranjas para ganar.
+            </p>
+
+        </header>
+
+        <!-- ÁREA DEL VIDEOJUEGO -->
+
+        <section id="game-container">
+
+            <div id="game"></div>
+
+        </section>
+
+        <!-- CONTROLES TÁCTILES -->
+
+        <section class="mobile-controls">
+
+            <h2>Controles</h2>
+
+            <div id="dpad">
+
+                <!-- FILA SUPERIOR -->
+
+                <button
+                    class="direction-button"
+                    data-x="-1"
+                    data-y="-1"
+                    aria-label="Arriba izquierda"
+                    type="button"
+                >↖</button>
+
+                <button
+                    class="direction-button"
+                    data-x="0"
+                    data-y="-1"
+                    aria-label="Arriba"
+                    type="button"
+                >↑</button>
+
+                <button
+                    class="direction-button"
+                    data-x="1"
+                    data-y="-1"
+                    aria-label="Arriba derecha"
+                    type="button"
+                >↗</button>
+
+                <!-- FILA CENTRAL -->
+
+                <button
+                    class="direction-button"
+                    data-x="-1"
+                    data-y="0"
+                    aria-label="Izquierda"
+                    type="button"
+                >←</button>
+
+                <div class="dpad-center" aria-hidden="true">
+                    <span>✦</span>
+                </div>
+
+                <button
+                    class="direction-button"
+                    data-x="1"
+                    data-y="0"
+                    aria-label="Derecha"
+                    type="button"
+                >→</button>
+
+                <!-- FILA INFERIOR -->
+
+                <button
+                    class="direction-button"
+                    data-x="-1"
+                    data-y="1"
+                    aria-label="Abajo izquierda"
+                    type="button"
+                >↙</button>
+
+                <button
+                    class="direction-button"
+                    data-x="0"
+                    data-y="1"
+                    aria-label="Abajo"
+                    type="button"
+                >↓</button>
+
+                <button
+                    class="direction-button"
+                    data-x="1"
+                    data-y="1"
+                    aria-label="Abajo derecha"
+                    type="button"
+                >↘</button>
+
+            </div>
+
+            <p class="control-hint">
+                Mantén presionadas las flechas para moverte.
+            </p>
+
+        </section>
 
     </main>
 
+    <!-- PHASER -->
 
-    <!-- Cargamos Phaser -->
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 
-    <!-- Cargamos la pantalla de victoria -->
+    <!-- ESCENAS -->
+
     <script src="js/SuccessScene.js"></script>
 
-    <!-- Cargamos el juego principal -->
     <script src="js/game.js"></script>
 
 </body>
