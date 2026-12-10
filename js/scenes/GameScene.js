@@ -5,32 +5,42 @@ class GameScene extends Phaser.Scene {
         super("GameScene");
     }
 
+    // =========================================
+    // CARGAR RECURSOS
+    // =========================================
+
     preload() {
 
-        // Por ahora solamente tenemos las imágenes de Poyo.
         const base = "assets/personajes/poyo/";
 
+        // Sprites de Poyo
         this.load.image("arriba-izquierda", base + "arriba-izquierda.png");
         this.load.image("izquierda", base + "izquierda.png");
         this.load.image("abajo-izquierda", base + "abajo-izquierda.png");
+
         this.load.image("arriba-derecha", base + "arriba-derecha.png");
         this.load.image("derecha", base + "derecha.png");
         this.load.image("abajo-derecha", base + "abajo-derecha.png");
+
+        // Imagen del objeto recolectable
+        this.load.image("punto", "assets/objetos/punto.png");
     }
+
+    // =========================================
+    // INICIAR ESCENA
+    // =========================================
 
     create() {
 
         document.body.classList.add("playing");
 
-        // =====================================
-        // CONFIGURACIÓN DE PARTIDA
-        // =====================================
-
+        // Configuración de partida
         this.score = 0;
         this.totalObjects = 5;
         this.speed = 200;
         this.gameFinished = false;
 
+        // Obtener dificultad seleccionada
         const difficulty =
             this.registry.get("selectedDifficulty") || {
                 name: "PAPITA",
@@ -38,13 +48,51 @@ class GameScene extends Phaser.Scene {
             };
 
         this.timeRemaining = difficulty.seconds;
+        this.timerAccumulator = 0;
 
+        // Obtener personaje seleccionado
         const character =
             this.registry.get("selectedCharacter") || "poyo";
 
-        // Actualmente Pinwino está bloqueado.
+        // Pinwino permanece bloqueado
         if (character !== "poyo") {
             this.registry.set("selectedCharacter", "poyo");
+        }
+
+        // Comprobar que los recursos necesarios existen
+        const requiredTextures = [
+            "izquierda",
+            "arriba-izquierda",
+            "abajo-izquierda",
+            "arriba-derecha",
+            "derecha",
+            "abajo-derecha",
+            "punto"
+        ];
+
+        const missingTextures = requiredTextures.filter(
+            key => !this.textures.exists(key)
+        );
+
+        if (missingTextures.length > 0) {
+            console.error(
+                "No se pudieron cargar estas imágenes:",
+                missingTextures
+            );
+
+            this.add.text(
+                400, 300,
+                "Error al cargar imágenes.\nRevisa la consola y las rutas de assets.",
+                {
+                    fontSize: "22px",
+                    color: "#ff0000",
+                    align: "center"
+                }
+            ).setOrigin(0.5);
+
+            document.body.classList.remove("playing");
+            this.scene.pause();
+            return;
         }
 
         // =====================================
@@ -52,7 +100,9 @@ class GameScene extends Phaser.Scene {
         // =====================================
 
         this.add.rectangle(
-            400, 300, 800, 600, 0xffffff
+            400, 300,
+            800, 600,
+            0xffffff
         );
 
         // =====================================
@@ -60,18 +110,20 @@ class GameScene extends Phaser.Scene {
         // =====================================
 
         this.player = this.physics.add.image(
-            400, 300, "izquierda"
+            400, 300,
+            "izquierda"
         );
 
-        this.player.setDisplaySize(48, 48);
+        this.player.setDisplaySize(70, 70);
         this.player.setCollideWorldBounds(true);
         this.player.body.setAllowGravity(false);
 
         // =====================================
-        // CONTROLES DE TECLADO
+        // TECLADO
         // =====================================
 
         this.keys = this.input.keyboard.addKeys({
+
             up: Phaser.Input.Keyboard.KeyCodes.W,
             down: Phaser.Input.Keyboard.KeyCodes.S,
             left: Phaser.Input.Keyboard.KeyCodes.A,
@@ -103,7 +155,10 @@ class GameScene extends Phaser.Scene {
                 color: "#263449",
                 fontStyle: "bold",
                 backgroundColor: "#ffffff",
-                padding: { x: 8, y: 5 }
+                padding: {
+                    x: 8,
+                    y: 5
+                }
             }
         ).setDepth(100);
 
@@ -119,14 +174,15 @@ class GameScene extends Phaser.Scene {
                 color: "#c83e45",
                 fontStyle: "bold",
                 backgroundColor: "#ffffff",
-                padding: { x: 8, y: 5 }
+                padding: {
+                    x: 8,
+                    y: 5
+                }
             }
         ).setOrigin(1, 0).setDepth(100);
 
-        this.timerAccumulator = 0;
-
         // =====================================
-        // DIFICULTAD
+        // NOMBRE DE DIFICULTAD
         // =====================================
 
         this.add.text(
@@ -140,10 +196,11 @@ class GameScene extends Phaser.Scene {
         ).setOrigin(0.5).setDepth(100);
 
         // =====================================
-        // CREAR LOS CINCO PUNTOS
+        // GRUPO DE OBJETOS
         // =====================================
 
-        this.collectibles = this.physics.add.group();
+        // Grupo estático para los objetos recolectables.
+        this.collectibles = this.physics.add.staticGroup();
 
         this.createCollectibles();
 
@@ -161,20 +218,21 @@ class GameScene extends Phaser.Scene {
     }
 
     // =========================================
-    // CREAR OBJETOS ALEATORIOS
+    // CREAR LOS CINCO OBJETOS
     // =========================================
 
     createCollectibles() {
 
         const positions = [];
 
-        for (let i = 0; i < this.totalObjects; i++) {
+        for (let i = 0; i < 5; i++) {
 
             let x;
             let y;
             let valid = false;
             let attempts = 0;
 
+            // Buscar una posición válida
             while (!valid && attempts < 1000) {
 
                 attempts++;
@@ -182,20 +240,19 @@ class GameScene extends Phaser.Scene {
                 x = Phaser.Math.Between(35, 765);
                 y = Phaser.Math.Between(75, 565);
 
-                // No aparecer cerca del jugador.
-                valid =
-                    Phaser.Math.Distance.Between(
-                        x, y, 400, 300
-                    ) > 80;
+                // Evitar que aparezcan cerca del jugador
+                valid = Phaser.Math.Distance.Between(
+                    x, y,
+                    400, 300
+                ) > 80;
 
-                // Separar los puntos entre sí.
+                // Evitar que aparezcan demasiado juntos
                 for (const position of positions) {
 
-                    const distance =
-                        Phaser.Math.Distance.Between(
-                            x, y,
-                            position.x, position.y
-                        );
+                    const distance = Phaser.Math.Distance.Between(
+                        x, y,
+                        position.x, position.y
+                    );
 
                     if (distance < 60) {
                         valid = false;
@@ -205,26 +262,28 @@ class GameScene extends Phaser.Scene {
             }
 
             if (!valid) {
-                console.warn("No se pudo colocar un punto.");
+                console.warn(
+                    "No se pudo colocar uno de los objetos."
+                );
                 continue;
             }
 
             positions.push({ x, y });
 
-            // Círculo naranja como punto recolectable.
-            const object = this.add.circle(
-                x, y, 13, 0xff8500
+            // Crear la imagen directamente dentro del grupo
+            const punto = this.collectibles.create(
+                x, y,
+                "punto"
             );
 
-            this.physics.add.existing(object);
+            // Tamaño de la imagen
+            punto.setDisplaySize(40, 40);
 
-            object.body.setAllowGravity(false);
-            object.body.setImmovable(true);
-
-            this.collectibles.add(object);
+            // Actualizar el cuerpo físico después del cambio
+            punto.refreshBody();
         }
 
-        // El objetivo será el número realmente generado.
+        // Contabilizar los objetos realmente creados
         this.totalObjects = this.collectibles.countActive(true);
 
         this.counterText.setText(
@@ -233,7 +292,7 @@ class GameScene extends Phaser.Scene {
     }
 
     // =========================================
-    // CONFIGURAR CONTROLES TÁCTILES
+    // CONTROLES TÁCTILES
     // =========================================
 
     createTouchControls() {
@@ -241,9 +300,11 @@ class GameScene extends Phaser.Scene {
         this.dpad = document.getElementById("dpad");
 
         if (!this.dpad) {
+            console.warn("No se encontró el elemento #dpad.");
             return;
         }
 
+        // Presionar dirección
         this.onTouchStart = (event) => {
 
             const button = event.target.closest(
@@ -271,60 +332,74 @@ class GameScene extends Phaser.Scene {
                 try {
                     button.setPointerCapture(event.pointerId);
                 } catch (error) {
-                    // El control seguirá funcionando sin captura.
+                    // No interrumpir el control si falla la captura.
                 }
             }
         };
 
+        // Soltar dirección
         this.onTouchEnd = (event) => {
             this.releaseTouchPointer(event.pointerId);
         };
 
         this.dpad.addEventListener(
-            "pointerdown", this.onTouchStart
+            "pointerdown",
+            this.onTouchStart
         );
 
         this.dpad.addEventListener(
-            "pointerup", this.onTouchEnd
+            "pointerup",
+            this.onTouchEnd
         );
 
         this.dpad.addEventListener(
-            "pointercancel", this.onTouchEnd
+            "pointercancel",
+            this.onTouchEnd
         );
 
         this.dpad.addEventListener(
-            "lostpointercapture", this.onTouchEnd
+            "lostpointercapture",
+            this.onTouchEnd
         );
 
+        // Limpiar controles si se pierde el foco
         this.onWindowBlur = () => {
             this.releaseAllTouchPointers();
         };
 
-        window.addEventListener("blur", this.onWindowBlur);
+        window.addEventListener(
+            "blur",
+            this.onWindowBlur
+        );
 
-        // Evitar que queden botones presionados al salir.
+        // Limpiar eventos al salir de la escena
         this.events.once("shutdown", () => {
 
             this.releaseAllTouchPointers();
 
             this.dpad.removeEventListener(
-                "pointerdown", this.onTouchStart
+                "pointerdown",
+                this.onTouchStart
             );
 
             this.dpad.removeEventListener(
-                "pointerup", this.onTouchEnd
+                "pointerup",
+                this.onTouchEnd
             );
 
             this.dpad.removeEventListener(
-                "pointercancel", this.onTouchEnd
+                "pointercancel",
+                this.onTouchEnd
             );
 
             this.dpad.removeEventListener(
-                "lostpointercapture", this.onTouchEnd
+                "lostpointercapture",
+                this.onTouchEnd
             );
 
             window.removeEventListener(
-                "blur", this.onWindowBlur
+                "blur",
+                this.onWindowBlur
             );
 
             document.body.classList.remove("playing");
@@ -332,7 +407,7 @@ class GameScene extends Phaser.Scene {
     }
 
     // =========================================
-    // LIBERAR UN BOTÓN
+    // LIBERAR UN CONTROL TÁCTIL
     // =========================================
 
     releaseTouchPointer(pointerId) {
@@ -349,10 +424,14 @@ class GameScene extends Phaser.Scene {
     }
 
     // =========================================
-    // LIBERAR TODOS LOS BOTONES
+    // LIBERAR TODOS LOS CONTROLES
     // =========================================
 
     releaseAllTouchPointers() {
+
+        if (!this.activeTouchPointers) {
+            return;
+        }
 
         for (const touch of this.activeTouchPointers.values()) {
             touch.button.classList.remove("pressed");
@@ -445,11 +524,11 @@ class GameScene extends Phaser.Scene {
 
         const touch = this.getTouchDirection();
 
-        let velocityX = Math.sign(keyboardX + touch.x);
-        let velocityY = Math.sign(keyboardY + touch.y);
+        const velocityX = Math.sign(keyboardX + touch.x);
+        const velocityY = Math.sign(keyboardY + touch.y);
 
         // -------------------------------------
-        // ORIENTACIÓN DE POYO
+        // ORIENTACIÓN DEL PERSONAJE
         // -------------------------------------
 
         if (velocityX !== 0 || velocityY !== 0) {
@@ -478,12 +557,12 @@ class GameScene extends Phaser.Scene {
                 this.player.setTexture("derecha");
             }
 
-            // Para arriba y abajo conservamos
-            // la última imagen disponible.
+            // Para arriba y abajo se conserva
+            // la última orientación disponible.
         }
 
         // -------------------------------------
-        // NORMALIZAR MOVIMIENTO DIAGONAL
+        // MOVIMIENTO NORMALIZADO
         // -------------------------------------
 
         const direction = new Phaser.Math.Vector2(
@@ -502,7 +581,7 @@ class GameScene extends Phaser.Scene {
     }
 
     // =========================================
-    // RECOLECTAR UN PUNTO
+    // RECOLECTAR OBJETO
     // =========================================
 
     collectObject(player, object) {
@@ -511,15 +590,17 @@ class GameScene extends Phaser.Scene {
             return;
         }
 
+        // Eliminar el objeto recolectado
         object.destroy();
 
         this.score++;
 
+        // Actualizar contador
         this.counterText.setText(
             "Puntos: " + this.score + " / " + this.totalObjects
         );
 
-        // ¿Ya consiguió todos?
+        // Comprobar victoria
         if (this.score >= this.totalObjects) {
             this.finishGame(true);
         }
@@ -537,16 +618,21 @@ class GameScene extends Phaser.Scene {
 
         this.gameFinished = true;
 
-        this.player.body.setVelocity(0, 0);
+        // Detener al jugador
+        if (this.player && this.player.body) {
+            this.player.body.setVelocity(0, 0);
+        }
 
         this.releaseAllTouchPointers();
 
         document.body.classList.remove("playing");
 
+        // Guardar resultados
         this.registry.set("finalScore", this.score);
         this.registry.set("finalTotal", this.totalObjects);
         this.registry.set("finalTime", this.timeRemaining);
 
+        // Cambiar de pantalla
         if (won) {
             this.scene.start("SuccessScene");
         } else {

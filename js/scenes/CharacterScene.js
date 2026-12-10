@@ -12,6 +12,11 @@ class CharacterScene extends Phaser.Scene {
             "assets/personajes/poyo/izquierda.png"
         );
 
+        this.load.image(
+            "pinwino-preview",
+            "assets/personajes/pinwino/derecha.png"
+        );
+
     }
 
     create() {
@@ -64,9 +69,12 @@ class CharacterScene extends Phaser.Scene {
             555, 285, 250, 300, 0xffffff
         ).setStrokeStyle(4, 0x9ba6b5);
 
-        this.add.text(555, 245, "🐧", {
-            fontSize: "85px"
-        }).setOrigin(0.5);
+        if (this.textures.exists("pinwino-preview")) {
+
+            this.add.image(555, 245, "pinwino-preview")
+                .setDisplaySize(115, 115);
+
+        }
 
         this.add.text(555, 345, "PINWINO", {
             fontSize: "30px",
