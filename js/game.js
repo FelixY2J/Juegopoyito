@@ -73,7 +73,7 @@ class GameScene extends Phaser.Scene {
             "izquierda"
         );
 
-        this.player.setDisplaySize(48, 48);
+        this.player.setDisplaySize(96, 96);
 
         this.player.setCollideWorldBounds(true);
 
