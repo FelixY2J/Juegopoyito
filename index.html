@@ -1,146 +1,83 @@
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    >
-
-    <title>Mi videojuego 2D</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegopoyito</title>
     <link rel="stylesheet" href="css/style.css">
-
 </head>
-
 <body>
 
     <main>
-
         <header class="game-header">
-
-            <h1>Hola Mariana jejje</h1>
-
-            <p>
-                Recolecta las cinco naranjas para ganar.
-            </p>
-
         </header>
 
-        <!-- ÁREA DEL VIDEOJUEGO -->
-
         <section id="game-container">
-
             <div id="game"></div>
-
         </section>
 
-        <!-- CONTROLES TÁCTILES -->
-
+        <!-- Controles táctiles: solamente aparecen durante la partida -->
         <section class="mobile-controls">
-
             <h2>Controles</h2>
 
             <div id="dpad">
+                <button class="direction-button" data-x="-1" data-y="-1" aria-label="Arriba izquierda">↖</button>
+                <button class="direction-button" data-x="0" data-y="-1" aria-label="Arriba">↑</button>
+                <button class="direction-button" data-x="1" data-y="-1" aria-label="Arriba derecha">↗</button>
 
-                <!-- FILA SUPERIOR -->
+                <button class="direction-button" data-x="-1" data-y="0" aria-label="Izquierda">←</button>
+                <div class="dpad-center" aria-hidden="true">✦</div>
+                <button class="direction-button" data-x="1" data-y="0" aria-label="Derecha">→</button>
 
-                <button
-                    class="direction-button"
-                    data-x="-1"
-                    data-y="-1"
-                    aria-label="Arriba izquierda"
-                    type="button"
-                >↖</button>
-
-                <button
-                    class="direction-button"
-                    data-x="0"
-                    data-y="-1"
-                    aria-label="Arriba"
-                    type="button"
-                >↑</button>
-
-                <button
-                    class="direction-button"
-                    data-x="1"
-                    data-y="-1"
-                    aria-label="Arriba derecha"
-                    type="button"
-                >↗</button>
-
-                <!-- FILA CENTRAL -->
-
-                <button
-                    class="direction-button"
-                    data-x="-1"
-                    data-y="0"
-                    aria-label="Izquierda"
-                    type="button"
-                >←</button>
-
-                <div class="dpad-center" aria-hidden="true">
-                    <span>✦</span>
-                </div>
-
-                <button
-                    class="direction-button"
-                    data-x="1"
-                    data-y="0"
-                    aria-label="Derecha"
-                    type="button"
-                >→</button>
-
-                <!-- FILA INFERIOR -->
-
-                <button
-                    class="direction-button"
-                    data-x="-1"
-                    data-y="1"
-                    aria-label="Abajo izquierda"
-                    type="button"
-                >↙</button>
-
-                <button
-                    class="direction-button"
-                    data-x="0"
-                    data-y="1"
-                    aria-label="Abajo"
-                    type="button"
-                >↓</button>
-
-                <button
-                    class="direction-button"
-                    data-x="1"
-                    data-y="1"
-                    aria-label="Abajo derecha"
-                    type="button"
-                >↘</button>
-
+                <button class="direction-button" data-x="-1" data-y="1" aria-label="Abajo izquierda">↙</button>
+                <button class="direction-button" data-x="0" data-y="1" aria-label="Abajo">↓</button>
+                <button class="direction-button" data-x="1" data-y="1" aria-label="Abajo derecha">↘</button>
             </div>
 
-            <p class="control-hint">
-                Mantén presionadas las flechas para moverte.
-            </p>
-
+            <p class="control-hint">Mantén presionadas las flechas para moverte.</p>
         </section>
-
     </main>
 
-    <!-- PHASER -->
-
+    <!-- Phaser -->
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 
-    <!-- ESCENAS -->
+    <!-- Escenas del videojuego -->
+    <script src="js/scenes/MenuScene.js"></script>
+    <script src="js/scenes/CharacterScene.js"></script>
+    <script src="js/scenes/DifficultyScene.js"></script>
+    <script src="js/scenes/GameScene.js"></script>
+    <script src="js/scenes/SuccessScene.js"></script>
+    <script src="js/scenes/GameOverScene.js"></script>
 
-    <script src="js/SuccessScene.js"></script>
+    <!-- Configuración e inicio -->
+    <script>
+        const config = {
+            type: Phaser.AUTO,
+            width: 800,
+            height: 600,
+            parent: "game",
+            backgroundColor: "#ffffff",
 
-    <script src="js/game.js"></script>
+            physics: {
+                default: "arcade",
+                arcade: {
+                    debug: false
+                }
+            },
+
+            scene: [
+                MenuScene,
+                CharacterScene,
+                DifficultyScene,
+                GameScene,
+                SuccessScene,
+                GameOverScene
+            ]
+        };
+
+        const game = new Phaser.Game(config);
+    </script>
 
 </body>
-
 </html>
